@@ -518,22 +518,22 @@ def test_a_soft_reset_takes_the_margins_away_for_everybody():
 @pytest.mark.parametrize(
     ("data", "against"),
     [
-        # DECIC and DECDC insert and delete columns. Only libvterm and
+        # DECIC and DECDC insert and delete columns. Ghostty, libvterm and
         # xterm.js carry them.
         (
             ("abcdefg\r\nABCDEFG" + csi(escape.CUP, 1, 2) + csi(Csi.DECIC)),
-            ["alacritty", "ghostty", "kitty", "wezterm"],
+            ["alacritty", "kitty", "wezterm"],
         ),
         (
             ("abcdefg\r\nABCDEFG" + csi(escape.CUP, 1, 2) + csi(Csi.DECDC)),
-            ["alacritty", "ghostty", "kitty", "wezterm"],
+            ["alacritty", "kitty", "wezterm"],
         ),
         # DECBI and DECFI move the region when the cursor stands on a
-        # margin. No judge carries them, and xterm does.
-        ("x" + csi(escape.CUP, 1, 1) + esc(Escape.DECBI), sorted(WANTED)),
+        # margin. Ghostty carries them, and so does xterm.
+        ("x" + csi(escape.CUP, 1, 1) + esc(Escape.DECBI), sorted(WANTED - {"ghostty"})),
         (
             (csi(escape.CUP, 1, 24) + "x" + csi(escape.CUP, 1, 24) + esc(Escape.DECFI)),
-            sorted(WANTED),
+            sorted(WANTED - {"ghostty"}),
         ),
     ],
 )
@@ -807,9 +807,9 @@ def test_whether_a_reset_forgets_the_saved_cursor():
         assert not after_ris[name], name
 
     after_decstr = home(csi(escape.CUP, 3, 5) + esc(escape.DECSC) + csi(Csi.DECSTR) + esc(escape.DECRC) + "z")
-    for name in ("ptterm", "kitty", "wezterm", "xtermjs"):
+    for name in ("ptterm", "ghostty", "kitty", "wezterm", "xtermjs"):
         assert after_decstr[name], name
-    for name in ("alacritty", "ghostty", "libvterm"):
+    for name in ("alacritty", "libvterm"):
         assert not after_decstr[name], name
 
 

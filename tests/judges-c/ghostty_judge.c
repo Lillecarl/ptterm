@@ -18,7 +18,7 @@
  * A colour is null, ["index", n] or ["rgb", r, g, b]. That is the shape
  * every other judge speaks, so `rust_oracle` reads this one too.
  *
- * This is C and not a binding, because the library hands out sized
+ * This is C and not a binding, because the library hands out
  * structs and tagged unions. The compiler knows their layout; a
  * hand written binding only thinks it does.
  */
@@ -297,19 +297,19 @@ static void write_cell(Buffer *out, const GhosttyGridRef *ref) {
   }
   put(out, "\",");
 
-  GhosttyStyle style = GHOSTTY_INIT_SIZED(GhosttyStyle);
+  GhosttyStyle style = {0};
   ghostty_grid_ref_style(ref, &style);
 
   put_color(out, style.fg_color);
   put(out, ",");
   put_color(out, style.bg_color);
   put(out, ",");
-  put(out, style.bold ? "true," : "false,");
-  put(out, style.italic ? "true," : "false,");
-  put_int(out, style.underline);
+  put(out, style.flags & GHOSTTY_STYLE_FLAG_BOLD ? "true," : "false,");
+  put(out, style.flags & GHOSTTY_STYLE_FLAG_ITALIC ? "true," : "false,");
+  put_int(out, GHOSTTY_STYLE_UNDERLINE(style));
   put(out, ",");
-  put(out, style.inverse ? "true," : "false,");
-  if (style.underline == GHOSTTY_SGR_UNDERLINE_NONE) {
+  put(out, style.flags & GHOSTTY_STYLE_FLAG_INVERSE ? "true," : "false,");
+  if (GHOSTTY_STYLE_UNDERLINE(style) == GHOSTTY_SGR_UNDERLINE_NONE) {
     put(out, "null");
   } else {
     put_color(out, style.underline_color);
@@ -406,7 +406,7 @@ static void answer(const char *line, Buffer *out) {
     put(out, "[");
     for (long column = 0; column < columns; column++) {
       if (column) put(out, ",");
-      GhosttyGridRef ref = GHOSTTY_INIT_SIZED(GhosttyGridRef);
+      GhosttyGridRef ref = {0};
       GhosttyPoint point = {
           .tag = GHOSTTY_POINT_TAG_ACTIVE,
           .value = {.coordinate = {.x = (uint32_t)column,

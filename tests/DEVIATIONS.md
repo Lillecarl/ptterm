@@ -450,14 +450,15 @@ of the scrolling region. DECBI ("ESC 6") and DECFI ("ESC 9") move the
 cursor one column, and move the region when the cursor stands on a
 margin.
 
-Only libvterm and xterm.js carry DECIC and DECDC. **No judge carries
-DECBI or DECFI.** xterm carries all four, and esctest2 holds twenty
-tests for them, which ptterm passes.
+Ghostty, libvterm and xterm.js carry DECIC and DECDC. **Ghostty is the
+only judge that carries DECBI and DECFI**, since libghostty 1.1. xterm
+carries all four, and esctest2 holds twenty tests for them, which ptterm
+passes.
 
-**This is the widest gap between ptterm and the panel.** ptterm stands
-alone on DECBI and DECFI, six to nothing. It stands there because the
-side it is on is xterm and DEC STD 070, and because every judge that
-differs differs by doing nothing at all. A program that sends "ESC 6"
+**This is the widest gap between ptterm and the panel.** On DECBI and
+DECFI only Ghostty stands with ptterm, five to one. ptterm stands there
+because the side it is on is xterm and DEC STD 070, and because every
+judge that differs differs by doing nothing at all. A program that sends "ESC 6"
 means the column move, and a terminal that drops it draws the wrong
 screen quietly.
 
